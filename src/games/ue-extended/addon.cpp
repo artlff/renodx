@@ -170,8 +170,8 @@ renodx::utils::settings::Settings settings = {
         .value_type = renodx::utils::settings::SettingValueType::INTEGER,
         .default_value = 0.f,
         .can_reset = false,
-        .label = "Settings Mode",
-        .labels = {"Simple", "Intermediate", "Advanced", "Developer"},
+        .label = "设置模式",
+        .labels = {"简单", "中级", "高级", "开发者"},
         .is_global = true,
     },
     new renodx::utils::settings::Setting{
@@ -180,28 +180,28 @@ renodx::utils::settings::Settings settings = {
         .value_type = renodx::utils::settings::SettingValueType::INTEGER,
         .default_value = 1.f,
         .can_reset = true,
-        .label = "Tone Mapper",
-        .section = "Output",
-        .tooltip = "Sets the tone mapper type",
-        .labels = {"Vanilla", "UE Filmic Extended (HDR)"},
+        .label = "色调映射器",
+        .section = "输出",
+        .tooltip = "设置色调映射器类型",
+        .labels = {"原版", "UE Filmic 扩展 (HDR)"},
         .is_visible = []() { return current_settings_mode >= 1.f; },
     },
     new renodx::utils::settings::Setting{
         .key = "ToneMapPeakNits",
         .binding = &shader_injection.peak_white_nits,
         .default_value = 47.f,
-        .label = "Peak Brightness",
-        .section = "Output",
-        .tooltip = "Sets the peak white in nits. Auto uses the detected display peak.",
+        .label = "峰值亮度",
+        .section = "输出",
+        .tooltip = "设置峰值白色亮度（尼特）。自动模式使用检测到的显示器峰值亮度。",
         .min = 47.f,
         .max = 10000.f,
         .is_enabled = []() { return shader_injection.tone_map_type != 0.f; },
         .parse = [](float value) {
           if (auto* peak_setting = renodx::utils::settings::FindSetting("ToneMapPeakNits")) {
             if (value == 47.f && detected_peak_nits.has_value()) {
-              peak_setting->format = "Auto (" + std::to_string(static_cast<int>(*detected_peak_nits + 0.5f)) + " nits)";
+              peak_setting->format = "自动 (" + std::to_string(static_cast<int>(*detected_peak_nits + 0.5f)) + " 尼特)";
             } else {
-              peak_setting->format = (value == 47.f ? "Auto" : "%.0f");
+              peak_setting->format = (value == 47.f ? "自动" : "%.0f");
             }
           }
           if (value == 47.f) {
@@ -222,10 +222,10 @@ renodx::utils::settings::Settings settings = {
         .binding = &shader_injection.safe_limit_white_clip,
         .value_type = renodx::utils::settings::SettingValueType::BOOLEAN,
         .default_value = 0.f,
-        .label = "Safe Peak Limiter",
-        .section = "Output",
-        .tooltip = "Calculates the slope of the vanilla tone curve to determine a safe brightness extension to offer HDR enhancements while preserving more of the SDR look.",
-        .labels = {"Off", "On"},
+        .label = "安全峰值限制",
+        .section = "输出",
+        .tooltip = "计算原版色调曲线的斜率，确定安全的亮度扩展范围，在保留更多 SDR 观感的同时提供 HDR 增强。",
+        .labels = {"关", "开"},
         .is_enabled = []() { return shader_injection.tone_map_type == 1.f; },
         .is_visible = []() { return current_settings_mode >= 1.f; },
     },
@@ -233,9 +233,9 @@ renodx::utils::settings::Settings settings = {
         .key = "ToneMapGameNits",
         .binding = &shader_injection.diffuse_white_nits,
         .default_value = 203.f,
-        .label = "Game Brightness",
-        .section = "Output",
-        .tooltip = "Sets the value of 100% white in nits",
+        .label = "游戏亮度",
+        .section = "输出",
+        .tooltip = "设置 100% 白点的亮度（尼特）",
         .min = 48.f,
         .max = 500.f,
     },
@@ -243,9 +243,9 @@ renodx::utils::settings::Settings settings = {
         .key = "ToneMapUINits",
         .binding = &shader_injection.graphics_white_nits,
         .default_value = 203.f,
-        .label = "UI Brightness",
-        .section = "Output",
-        .tooltip = "Sets the brightness of UI and HUD elements in nits",
+        .label = "界面亮度",
+        .section = "输出",
+        .tooltip = "设置界面和 HUD 元素的亮度（尼特）",
         .min = 48.f,
         .max = 500.f,
     },
@@ -254,11 +254,11 @@ renodx::utils::settings::Settings settings = {
         .binding = &shader_injection.custom_hide_ui,
         .value_type = renodx::utils::settings::SettingValueType::BOOLEAN,
         .default_value = 1.f,
-        .label = "UI Visibility",
-        .section = "Output",
-        .tooltip = "Sets the visibility of UI and HUD elements.\n"
-                   "Only works with native HDR games.",
-        .labels = {"Hide", "Show"},
+        .label = "界面可见性",
+        .section = "输出",
+        .tooltip = "设置界面和 HUD 元素的可见性。\n"
+                   "仅对原生 HDR 游戏生效。",
+        .labels = {"隐藏", "显示"},
         .is_enabled = []() { return shader_injection.processing_path == 0.f && (shader_injection.tone_map_type != 0.f || vanilla_tone_map_mode == 0.f); },
         .is_visible = []() { return current_settings_mode >= 1.f && shader_injection.processing_path == 0.f; },
     },
@@ -267,10 +267,10 @@ renodx::utils::settings::Settings settings = {
         .binding = &shader_injection.gamma_correction,
         .value_type = renodx::utils::settings::SettingValueType::INTEGER,
         .default_value = 1.f,
-        .label = "SDR EOTF Emulation",
-        .section = "Output",
-        .tooltip = "Emulates a 2.2 EOTF",
-        .labels = {"Off", "2.2"},
+        .label = "SDR EOTF 模拟",
+        .section = "输出",
+        .tooltip = "模拟 2.2 EOTF",
+        .labels = {"关", "2.2"},
         .is_enabled = []() { return shader_injection.tone_map_type != 0.f || vanilla_tone_map_mode == 0.f; },
     },
     new renodx::utils::settings::Setting{
@@ -278,10 +278,10 @@ renodx::utils::settings::Settings settings = {
         .binding = &shader_injection.gamma_correction_ui,
         .value_type = renodx::utils::settings::SettingValueType::INTEGER,
         .default_value = 0.f,
-        .label = "UI SDR EOTF Emulation",
-        .section = "Output",
-        .tooltip = "Match SDR EOTF Emulation or force 2.2 for the UI. For native/ini HDR only.",
-        .labels = {"Match EOTF Emulation", "Force 2.2"},
+        .label = "界面 SDR EOTF 模拟",
+        .section = "输出",
+        .tooltip = "为界面匹配 SDR EOTF 模拟，或强制使用 2.2。仅限原生/ini 强制 HDR。",
+        .labels = {"匹配 EOTF 模拟", "强制 2.2"},
         .is_enabled = []() { return shader_injection.processing_path == 0.f && (shader_injection.tone_map_type != 0.f || vanilla_tone_map_mode == 0.f); },
         .is_visible = []() { return current_settings_mode >= 1.f && shader_injection.processing_path == 0.f; },
     },
@@ -290,11 +290,11 @@ renodx::utils::settings::Settings settings = {
         .binding = &shader_injection.gamma_correction_working_space,
         .value_type = renodx::utils::settings::SettingValueType::INTEGER,
         .default_value = 0.f,
-        .label = "SDR EOTF Scaling",
-        .section = "Output",
-        .tooltip = "Display Emulation: Matches the behavior of the display in SDR\n"
-                   "Match Tone Map Scaling: Performs the correction in the working space of the selected tone map scaling. May have a preferrable look.",
-        .labels = {"Display Emulation", "Match Tone Map Scaling"},
+        .label = "SDR EOTF 缩放",
+        .section = "输出",
+        .tooltip = "显示模拟：匹配显示器在 SDR 下的表现\n"
+                   "匹配色调映射缩放：在所选色调映射缩放的工作空间中进行校正，观感可能更合适。",
+        .labels = {"显示模拟", "匹配色调映射缩放"},
         .is_enabled = []() { return shader_injection.gamma_correction != 0.f && (shader_injection.tone_map_type != 0.f || vanilla_tone_map_mode == 0.f); },
         .is_visible = []() { return current_settings_mode >= 1.f; },
     },
@@ -303,10 +303,10 @@ renodx::utils::settings::Settings settings = {
         .binding = &vanilla_tone_map_mode,
         .value_type = renodx::utils::settings::SettingValueType::INTEGER,
         .default_value = 0.f,
-        .label = "Vanilla Tone Map Mode",
-        .section = "Advanced Tone Map Settings",
-        .tooltip = "Force SDR runs the original SDR code, clamped and presented up to game brightness nits. Vanilla uses the game's unmodified shaders. Note that you may still need to force the lutbuilder to rebuild.",
-        .labels = {"Force SDR", "Vanilla"},
+        .label = "原版色调映射模式",
+        .section = "高级色调映射设置",
+        .tooltip = "强制 SDR：运行原始 SDR 代码，钳制并呈现到游戏亮度尼特。原版：使用游戏未修改的着色器。注意：可能仍需强制重建 LUT 生成器。",
+        .labels = {"强制 SDR", "原版"},
         .is_enabled = []() { return shader_injection.processing_path == 0.f && shader_injection.tone_map_type == 0.f; },
         .is_visible = []() { return current_settings_mode >= 1.f && shader_injection.processing_path == 0.f && shader_injection.tone_map_type == 0.f; },
     },
@@ -316,7 +316,7 @@ renodx::utils::settings::Settings settings = {
         .value_type = renodx::utils::settings::SettingValueType::BOOLEAN,
         .default_value = 0.f,
         .can_reset = false,
-        .label = "Developer Mode",
+        .label = "开发者模式",
         .is_global = true,
         .is_visible = []() { return false; },
     },
@@ -325,9 +325,9 @@ renodx::utils::settings::Settings settings = {
         .key = "BlendFactor",
         .binding = &shader_injection.blend_factor,
         .default_value = 50.f,
-        .label = "Blend Factor",
-        .section = "Advanced Tone Map Settings",
-        .tooltip = "Controls average scene brightness for UE Filmic Extended.",
+        .label = "混合系数",
+        .section = "高级色调映射设置",
+        .tooltip = "控制 UE Filmic 扩展的平均场景亮度。",
         .min = 0.f,
         .max = 100.f,
         .is_enabled = []() { return shader_injection.tone_map_type >= 1.f; },
@@ -352,10 +352,10 @@ renodx::utils::settings::Settings settings = {
         .binding = &shader_injection.tone_map_scaling,
         .value_type = renodx::utils::settings::SettingValueType::INTEGER,
         .default_value = 0.f,
-        .label = "Tonemap Scaling",
-        .section = "Advanced Tone Map Settings",
-        .tooltip = "AP1: Applies grading and display mapping per channel in AP1.\n"
-                   "LMS: Applies grading, filmic extension, and display mapping per channel in normalized LMS.",
+        .label = "色调映射缩放",
+        .section = "高级色调映射设置",
+        .tooltip = "AP1：在 AP1 中逐通道应用调色和显示映射。\n"
+                   "LMS：在归一化 LMS 中逐通道应用调色、胶片扩展和显示映射。",
         .labels = {"AP1", "LMS"},
         .is_enabled = []() { return shader_injection.tone_map_type == 1.f; },
         .is_visible = []() { return current_settings_mode >= 1.f; },
@@ -365,9 +365,9 @@ renodx::utils::settings::Settings settings = {
         .key = "ToneMapHueCorrection",
         .binding = &shader_injection.tone_map_hue_correction,
         .default_value = 50.f,
-        .label = "Hue Correction",
-        .section = "Advanced Tone Map Settings",
-        .tooltip = "Emulates BT.709 gamut clipping present in SDR.",
+        .label = "色相校正",
+        .section = "高级色调映射设置",
+        .tooltip = "模拟 SDR 中存在的 BT.709 色域裁切。",
         .min = 0.f,
         .max = 100.f,
         .is_enabled = []() { return shader_injection.tone_map_type == 1.f; },
@@ -379,9 +379,9 @@ renodx::utils::settings::Settings settings = {
         .key = "ToneMapHueCorrectionPeak",
         .binding = &shader_injection.tone_map_hue_correction_peak,
         .default_value = 1.f,
-        .label = "Hue Correction Peak",
-        .section = "Advanced Tone Map Settings",
-        .tooltip = "Reference peak relative to game white. 0 uses the calculated display-mapping peak.",
+        .label = "色相校正峰值",
+        .section = "高级色调映射设置",
+        .tooltip = "相对游戏白点的参考峰值。0 表示使用计算出的显示映射峰值。",
         .min = 0.f,
         .max = 10.f,
         .format = "%.2f",
@@ -407,10 +407,10 @@ renodx::utils::settings::Settings settings = {
         .binding = &shader_injection.override_black_clip,
         .value_type = renodx::utils::settings::SettingValueType::INTEGER,
         .default_value = 1.f,
-        .label = "Override Black Clip",
-        .section = "Advanced Tone Map Settings",
-        .tooltip = "Off uses the game's black clip. On forces zero. Allow Negative forces positive values to zero and preserves negative values, which some games may use in an unsupported way for contrast adjustments.",
-        .labels = {"Off", "On", "Allow Negative"},
+        .label = "覆盖黑位裁切",
+        .section = "高级色调映射设置",
+        .tooltip = "关：使用游戏的黑位裁切。开：强制归零。允许负值：将正值归零并保留负值，部分游戏可能以不受支持的方式用它调整对比度。",
+        .labels = {"关", "开", "允许负值"},
         .is_visible = []() { return current_settings_mode >= 1.f; },
     },
 
@@ -418,8 +418,8 @@ renodx::utils::settings::Settings settings = {
         .key = "ColorGradeExposure",
         .binding = &shader_injection.tone_map_exposure,
         .default_value = 1.f,
-        .label = "Exposure",
-        .section = "Custom Color Grading",
+        .label = "曝光",
+        .section = "自定义调色",
         .max = 2.f,
         .format = "%.2f",
         .is_enabled = []() { return shader_injection.tone_map_type != 0; },
@@ -429,8 +429,8 @@ renodx::utils::settings::Settings settings = {
         .key = "ColorGradeHighlights",
         .binding = &shader_injection.tone_map_highlights,
         .default_value = 50.f,
-        .label = "Highlights",
-        .section = "Custom Color Grading",
+        .label = "高光",
+        .section = "自定义调色",
         .max = 100.f,
         .is_enabled = []() { return shader_injection.tone_map_type != 0; },
         .parse = [](float value) { return value * 0.02f; },
@@ -440,9 +440,9 @@ renodx::utils::settings::Settings settings = {
         .key = "ColorGradeHighlightContrast",
         .binding = &shader_injection.tone_map_highlight_contrast,
         .default_value = 50.f,
-        .label = "Highlight Contrast",
-        .section = "Custom Color Grading",
-        .tooltip = "Controls broad contrast above the mid-gray anchor.",
+        .label = "高光对比度",
+        .section = "自定义调色",
+        .tooltip = "控制中灰锚点以上的整体对比度。",
         .max = 100.f,
         .is_enabled = []() { return shader_injection.tone_map_type != 0; },
         .parse = [](float value) { return value * 0.02f; },
@@ -452,8 +452,8 @@ renodx::utils::settings::Settings settings = {
         .key = "ColorGradeShadows",
         .binding = &shader_injection.tone_map_shadows,
         .default_value = 50.f,
-        .label = "Shadows",
-        .section = "Custom Color Grading",
+        .label = "阴影",
+        .section = "自定义调色",
         .max = 100.f,
         .is_enabled = []() { return shader_injection.tone_map_type != 0; },
         .parse = [](float value) { return value * 0.02f; },
@@ -463,9 +463,9 @@ renodx::utils::settings::Settings settings = {
         .key = "ColorGradeShadowContrast",
         .binding = &shader_injection.tone_map_shadow_contrast,
         .default_value = 50.f,
-        .label = "Shadow Contrast",
-        .section = "Custom Color Grading",
-        .tooltip = "Controls broad contrast below the mid-gray anchor.",
+        .label = "阴影对比度",
+        .section = "自定义调色",
+        .tooltip = "控制中灰锚点以下的整体对比度。",
         .max = 100.f,
         .is_enabled = []() { return shader_injection.tone_map_type != 0; },
         .parse = [](float value) { return value * 0.02f; },
@@ -488,8 +488,8 @@ renodx::utils::settings::Settings settings = {
         .key = "ColorGradeContrast",
         .binding = &shader_injection.tone_map_contrast,
         .default_value = 50.f,
-        .label = "Contrast",
-        .section = "Custom Color Grading",
+        .label = "对比度",
+        .section = "自定义调色",
         .max = 100.f,
         .is_enabled = []() { return shader_injection.tone_map_type != 0; },
         .parse = [](float value) { return value * 0.02f; },
@@ -499,8 +499,8 @@ renodx::utils::settings::Settings settings = {
         .key = "ColorGradeSaturation",
         .binding = &shader_injection.tone_map_saturation,
         .default_value = 50.f,
-        .label = "Saturation",
-        .section = "Custom Color Grading",
+        .label = "饱和度",
+        .section = "自定义调色",
         .max = 100.f,
         .is_enabled = []() { return shader_injection.tone_map_type != 0; },
         .parse = [](float value) { return value * 0.02f; },
@@ -510,9 +510,9 @@ renodx::utils::settings::Settings settings = {
         .key = "ColorGradeHighlightSaturation",
         .binding = &shader_injection.tone_map_highlight_saturation,
         .default_value = 50.f,
-        .label = "Highlight Saturation",
-        .section = "Custom Color Grading",
-        .tooltip = "Adds or removes highlight color.",
+        .label = "高光饱和度",
+        .section = "自定义调色",
+        .tooltip = "增加或减少高光色彩。",
         .max = 100.f,
         .is_enabled = []() { return shader_injection.tone_map_type != 0; },
         .parse = [](float value) { return value * 0.02f; },
@@ -523,9 +523,9 @@ renodx::utils::settings::Settings settings = {
         .key = "ColorGradeBlowout",
         .binding = &shader_injection.tone_map_blowout,
         .default_value = 0.f,
-        .label = "Dechroma",
-        .section = "Custom Color Grading",
-        .tooltip = "Controls highlight desaturation due to overexposure.",
+        .label = "去色",
+        .section = "自定义调色",
+        .tooltip = "控制过曝导致的高光去饱和程度。",
         .max = 100.f,
         .is_enabled = []() { return shader_injection.tone_map_type != 0; },
         .parse = [](float value) { return value * 0.01f; },
@@ -536,9 +536,9 @@ renodx::utils::settings::Settings settings = {
         .key = "ColorGradeFlare",
         .binding = &shader_injection.tone_map_flare,
         .default_value = 0.f,
-        .label = "Flare",
-        .section = "Custom Color Grading",
-        .tooltip = "Flare/Glare Compensation",
+        .label = "眩光",
+        .section = "自定义调色",
+        .tooltip = "眩光/辉光补偿",
         .max = 100.f,
         .is_enabled = []() { return shader_injection.tone_map_type != 0; },
         .parse = [](float value) { return pow(value * 0.01f, 5.f); },
@@ -549,8 +549,8 @@ renodx::utils::settings::Settings settings = {
         .key = "ColorGradeLUTStrength",
         .binding = &shader_injection.custom_lut_strength,
         .default_value = 100.f,
-        .label = "LUT Strength",
-        .section = "Color Grading LUTs",
+        .label = "LUT 强度",
+        .section = "调色 LUT",
         .max = 100.f,
         .is_enabled = []() { return shader_injection.tone_map_type != 0; },
         .parse = [](float value) { return value * 0.01f; },
@@ -560,9 +560,9 @@ renodx::utils::settings::Settings settings = {
         .key = "ColorGradeLUTScaling",
         .binding = &shader_injection.custom_lut_scaling,
         .default_value = 100.f,
-        .label = "LUT Scaling",
-        .section = "Color Grading LUTs",
-        .tooltip = "Scales the color grade LUT to full range when size is clamped.",
+        .label = "LUT 缩放",
+        .section = "调色 LUT",
+        .tooltip = "当 LUT 尺寸被钳制时，将其缩放到完整范围。",
         .max = 100.f,
         .is_enabled = []() { return shader_injection.tone_map_type != 0.f; },
         .parse = [](float value) { return value * 0.01f; },
@@ -573,11 +573,11 @@ renodx::utils::settings::Settings settings = {
         .binding = &shader_injection.custom_lut_scaling_method,
         .value_type = renodx::utils::settings::SettingValueType::INTEGER,
         .default_value = 0.f,
-        .label = "LUT Scaling Mode",
-        .section = "Color Grading LUTs",
-        .tooltip = "Hue Preserving: Reduces the LUTs black raise while preserving the color tint where necessary.\n"
-                   "Color Restoring: Reduces the LUTs black raise to always achieve true black. Can affect the way the LUT colors look in shadow.",
-        .labels = {"Hue Preserving", "Color Restoring"},
+        .label = "LUT 缩放模式",
+        .section = "调色 LUT",
+        .tooltip = "保持色相：降低 LUT 的黑位抬升，同时按需保留色调。\n"
+                   "色彩还原：降低 LUT 的黑位抬升以确保始终达到纯黑，可能影响阴影中 LUT 色彩的表现。",
+        .labels = {"保持色相", "色彩还原"},
         .is_enabled = []() { return shader_injection.tone_map_type != 0.f
                                     && shader_injection.custom_lut_scaling != 0.f; },
         .is_visible = []() { return current_settings_mode >= 1.f; },
@@ -627,10 +627,10 @@ renodx::utils::settings::Settings settings = {
         .binding = &shader_injection.custom_grain_type,
         .value_type = renodx::utils::settings::SettingValueType::INTEGER,
         .default_value = 0.f,
-        .label = "Grain Type",
-        .section = "Effects",
-        .tooltip = "Replaces vanilla film grain with perceptual",
-        .labels = {"Vanilla", "Perceptual"},
+        .label = "颗粒类型",
+        .section = "效果",
+        .tooltip = "用感知颗粒替换原版胶片颗粒",
+        .labels = {"原版", "感知"},
         .is_enabled = []() { return shader_injection.tone_map_type != 0; },
         .is_visible = []() { return current_settings_mode >= 1.f && shader_injection.processing_path == 0.f; },
     },
@@ -638,8 +638,8 @@ renodx::utils::settings::Settings settings = {
         .key = "FxGrainStrength",
         .binding = &shader_injection.custom_grain_strength,
         .default_value = 50.f,
-        .label = "Film Grain",
-        .section = "Effects",
+        .label = "胶片颗粒",
+        .section = "效果",
         .max = 100.f,
         .is_enabled = []() { return shader_injection.tone_map_type != 0 && shader_injection.custom_grain_type != 0; },
         .parse = [](float value) { return value * 0.02f; },
@@ -649,9 +649,9 @@ renodx::utils::settings::Settings settings = {
         .key = "FxSharpening",
         .binding = &shader_injection.custom_sharpness,
         .default_value = 0.f,
-        .label = "Lilium RCAS Sharpening",
-        .section = "Effects",
-        .tooltip = "Adds RCAS, as implemented by Lilium for HDR.",
+        .label = "Lilium RCAS 锐化",
+        .section = "效果",
+        .tooltip = "添加由 Lilium 为 HDR 实现的 RCAS 锐化。",
         .is_enabled = []() { return shader_injection.tone_map_type != 0; },
         .parse = [](float value) { return value == 0 ? 0.f : exp2(-(1.f - (value * 0.01f))); },
         .is_visible = []() { return current_settings_mode >= 1.f && shader_injection.processing_path == 0.f; },
@@ -728,10 +728,10 @@ renodx::utils::settings::Settings info_settings = {
 
     new renodx::utils::settings::Setting{
         .value_type = renodx::utils::settings::SettingValueType::BUTTON,
-        .label = "Safe Grade",
-        .section = "Options",
+        .label = "安全调色",
+        .section = "选项",
         .group = "button-line-1",
-        .tooltip = "Uses UE Filmic grading with the inverse-slope C-infinity peak limit enabled.",
+        .tooltip = "使用 UE Filmic 调色，并启用反斜率 C∞ 峰值限制。",
         .on_change = []() {
           renodx::utils::settings::ResetSettings();
           renodx::utils::settings::UpdateSettings({
@@ -743,20 +743,20 @@ renodx::utils::settings::Settings info_settings = {
 
     new renodx::utils::settings::Setting{
         .value_type = renodx::utils::settings::SettingValueType::BUTTON,
-        .label = "Reset Grading",
-        .section = "Options",
+        .label = "重置调色",
+        .section = "选项",
         .group = "button-line-1",
-        .tooltip = "Reset settings only related to tonemap settings and color grading to their default values.",
+        .tooltip = "仅将与色调映射和调色相关的设置重置为默认值。",
         .on_change = []() { renodx::utils::settings::ResetSettings(); },
         .is_visible = []() { return current_settings_mode >= 0.f; },
     },
 
     new renodx::utils::settings::Setting{
         .value_type = renodx::utils::settings::SettingValueType::BUTTON,
-        .label = "Reset All",
-        .section = "Options",
+        .label = "全部重置",
+        .section = "选项",
         .group = "button-line-1",
-        .tooltip = "Reset ALL settings to default values, including advanced settings.",
+        .tooltip = "将全部设置（包括高级设置）重置为默认值。",
         .on_change = []() {
           for (auto* setting : settings) {
             if (setting->key.empty()) continue;
@@ -769,8 +769,8 @@ renodx::utils::settings::Settings info_settings = {
     // start keybind code
     new renodx::utils::settings::Setting{
         .value_type = renodx::utils::settings::SettingValueType::CUSTOM,
-        .label = "Preset Keys",
-        .section = "Options",
+        .label = "预设快捷键",
+        .section = "选项",
         .on_draw = []() -> bool {
           const float spacing = ImGui::GetStyle().ItemSpacing.x;
           for (int P = 1; P <= 3; P++) {
@@ -809,12 +809,12 @@ renodx::utils::settings::Settings info_settings = {
               }
             } else {
               const std::string& cur = s_cached_keybinds[P];
-              const char* btn_label = (cur.empty() ? "Bind" : cur.c_str());
+              const char* btn_label = (cur.empty() ? "绑定" : cur.c_str());
               if (ImGui::Button(btn_label)) {
                 s_capturing[P] = true;
               }
               if (!cur.empty()) {
-                ImGui::SetItemTooltip("Click to rebind. Current: %s", cur.c_str());
+                ImGui::SetItemTooltip("点击重新绑定。当前：%s", cur.c_str());
                 ImGui::SameLine(0, 2.f);
                 if (ImGui::Button("x")) {
                   WritePresetKeybind(P, "");
@@ -833,7 +833,7 @@ renodx::utils::settings::Settings info_settings = {
     new renodx::utils::settings::Setting{
         .value_type = renodx::utils::settings::SettingValueType::BUTTON,
         .label = "Discord",
-        .section = "Links",
+        .section = "链接",
         .group = "button-line-2",
         .tint = 0x5865F2,
         .on_change = []() { renodx::utils::platform::LaunchURL("https://discord.gg/", "F6AUTeWJHM"); },
@@ -841,8 +841,8 @@ renodx::utils::settings::Settings info_settings = {
     },
     new renodx::utils::settings::Setting{
         .value_type = renodx::utils::settings::SettingValueType::BUTTON,
-        .label = "More Mods",
-        .section = "Links",
+        .label = "更多 Mod",
+        .section = "链接",
         .group = "button-line-2",
         .tint = 0x2B3137,
         .on_change = []() { renodx::utils::platform::LaunchURL("https://github.com/clshortfuse/renodx/wiki/Mods"); },
@@ -851,7 +851,7 @@ renodx::utils::settings::Settings info_settings = {
     new renodx::utils::settings::Setting{
         .value_type = renodx::utils::settings::SettingValueType::BUTTON,
         .label = "Github",
-        .section = "Links",
+        .section = "链接",
         .group = "button-line-2",
         .tint = 0x2B3137,
         .on_change = []() { renodx::utils::platform::LaunchURL("https://github.com/clshortfuse/renodx"); },
@@ -859,8 +859,8 @@ renodx::utils::settings::Settings info_settings = {
     },
     new renodx::utils::settings::Setting{
         .value_type = renodx::utils::settings::SettingValueType::BUTTON,
-        .label = "ShortFuse's Ko-Fi",
-        .section = "Links",
+        .label = "ShortFuse 的 Ko-Fi",
+        .section = "链接",
         .group = "button-line-3",
         .tint = 0xFF5A16,
         .on_change = []() { renodx::utils::platform::LaunchURL("https://ko-fi.com/shortfuse"); },
@@ -868,8 +868,8 @@ renodx::utils::settings::Settings info_settings = {
     },
     new renodx::utils::settings::Setting{
         .value_type = renodx::utils::settings::SettingValueType::BUTTON,
-        .label = "Jon's Ko-Fi",
-        .section = "Links",
+        .label = "Jon 的 Ko-Fi",
+        .section = "链接",
         .group = "button-line-3",
         .tint = 0xFF5A16,
         .on_change = []() { renodx::utils::platform::LaunchURL("https://ko-fi.com/kickfister"); },
@@ -877,8 +877,8 @@ renodx::utils::settings::Settings info_settings = {
     },
     new renodx::utils::settings::Setting{
         .value_type = renodx::utils::settings::SettingValueType::BUTTON,
-        .label = "Musa's Ko-Fi",
-        .section = "Links",
+        .label = "Musa 的 Ko-Fi",
+        .section = "链接",
         .group = "button-line-3",
         .tint = 0xFF5A16,
         .on_change = []() { renodx::utils::platform::LaunchURL("https://ko-fi.com/musaqh"); },
@@ -886,8 +886,8 @@ renodx::utils::settings::Settings info_settings = {
     },
     new renodx::utils::settings::Setting{
         .value_type = renodx::utils::settings::SettingValueType::BUTTON,
-        .label = "Ritsu's Ko-Fi",
-        .section = "Links",
+        .label = "Ritsu 的 Ko-Fi",
+        .section = "链接",
         .group = "button-line-3",
         .tint = 0xFF5A16,
         .on_change = []() { renodx::utils::platform::LaunchURL("https://ko-fi.com/ritsucecil"); },
@@ -895,8 +895,8 @@ renodx::utils::settings::Settings info_settings = {
     },
     new renodx::utils::settings::Setting{
         .value_type = renodx::utils::settings::SettingValueType::BUTTON,
-        .label = "Pumbo's Ko-Fi",
-        .section = "Links",
+        .label = "Pumbo 的 Ko-Fi",
+        .section = "链接",
         .group = "button-line-3",
         .tint = 0xFF5A16,
         .on_change = []() { renodx::utils::platform::LaunchURL("https://ko-fi.com/realpumbo"); },
@@ -904,16 +904,16 @@ renodx::utils::settings::Settings info_settings = {
     },
     new renodx::utils::settings::Setting{
         .value_type = renodx::utils::settings::SettingValueType::TEXT,
-        .label = "Marat - UE Extended Maintainer\n"
-                 "ShortFuse - RenoDX Creator\n"
-                 "Jon, Musa, and Ritsu - Contributors",
-        .section = "About",
+        .label = "Marat - UE Extended 维护者\n"
+                 "ShortFuse - RenoDX 创建者\n"
+                 "Jon、Musa 和 Ritsu - 贡献者",
+        .section = "关于",
         .is_visible = []() { return current_settings_mode >= 1.f; },
     },
     new renodx::utils::settings::Setting{
         .value_type = renodx::utils::settings::SettingValueType::TEXT,
-        .label = std::string("Build: ") + renodx::utils::date::ISO_DATE_TIME,
-        .section = "About",
+        .label = std::string("构建时间：") + renodx::utils::date::ISO_DATE_TIME,
+        .section = "关于",
         .is_visible = []() { return current_settings_mode >= 1.f; },
     },
 };
@@ -1529,9 +1529,9 @@ const std::unordered_map<std::string, GameSettings> GAME_SETTINGS = {
                     .key = "NTECharExposure",
                     .binding = &shader_injection.custom_slider_1,
                     .default_value = 0.85f,
-                    .label = "Character Exposure",
-                    .section = "NTE Neverness to Everness",
-                    .tooltip = "Controls the exposure of the character models.",
+                    .label = "角色曝光",
+                    .section = "异环",
+                    .tooltip = "控制角色模型的曝光。",
                     .min = 0.65f,
                     .max = 1.f,
                     .format = "%.05f",
@@ -1557,9 +1557,9 @@ const std::unordered_map<std::string, GameSettings> GAME_SETTINGS = {
                     .key = "NTECharExposure",
                     .binding = &shader_injection.custom_slider_1,
                     .default_value = 0.85f,
-                    .label = "Character Exposure",
-                    .section = "NTE Neverness to Everness",
-                    .tooltip = "Controls the exposure of the character models.",
+                    .label = "角色曝光",
+                    .section = "异环",
+                    .tooltip = "控制角色模型的曝光。",
                     .min = 0.65f,
                     .max = 1.f,
                     .format = "%.05f",
@@ -1639,9 +1639,9 @@ const std::unordered_map<std::string, GameSettings> GAME_SETTINGS = {
                     .key = "HeroLightsStrength",
                     .binding = &shader_injection.custom_slider_1,
                     .default_value = 50.f,
-                    .label = "Hero Lights Strength",
+                    .label = "主角灯光强度",
                     .section = "Tekken 8",  // To specify it's only for Tekken 8
-                    .tooltip = "Controls the intensity of hero lights.",
+                    .tooltip = "控制主角灯光的强度。",
                     .max = 100.f,
                     .parse = [](float value) { return value * 0.01f; },
                 },
@@ -1768,7 +1768,7 @@ void AddGameSettings() {
 
   // We want to add game settings just beneath the advanced tone map section
   const auto tone_mapping_end = std::find_if(settings.rbegin(), settings.rend(), [](const auto* setting) {
-    return setting->section == "Advanced Tone Map Settings";
+    return setting->section == "高级色调映射设置";
   });
   settings.insert(
       tone_mapping_end.base(),
@@ -2361,14 +2361,14 @@ void AddAdvancedSettings() {
         .binding = &shader_injection.processing_path,
         .value_type = renodx::utils::settings::SettingValueType::INTEGER,
         .default_value = 1.f,
-        .label = "Upgrade Path",
-        .section = "Resource Upgrades",
+        .label = "升级路径",
+        .section = "资源升级",
         .tooltip =
-            "Fix Native HDR: Forces native or ini forced HDR to use an HDR version of the SDR code path.\n"
-            "SDR to HDR: Upgrades the swapchain and converts the SDR code path into HDR.",
+            "修复原生 HDR：强制原生或 ini 强制的 HDR 使用 HDR 版 SDR 代码路径。\n"
+            "SDR 转 HDR：升级交换链，并将 SDR 代码路径转换为 HDR。",
         .labels = {
-            "Fix Native HDR",
-            "SDR to HDR",
+            "修复原生 HDR",
+            "SDR 转 HDR",
         },
         .is_global = true,
         .is_visible = []() { return current_settings_mode >= 2.f; },
@@ -2384,12 +2384,12 @@ void AddAdvancedSettings() {
         .binding = &g_upgrade_copy_destinations,
         .value_type = renodx::utils::settings::SettingValueType::INTEGER,
         .default_value = 0.f,
-        .label = "Upgrade Copy Destinations",
-        .section = "Resource Upgrades",
-        .tooltip = "Includes upgrading texture copy destinations.",
+        .label = "升级复制目标",
+        .section = "资源升级",
+        .tooltip = "同时升级纹理复制目标。",
         .labels = {
-            "Off",
-            "On",
+            "关",
+            "开",
         },
         .is_global = true,
         //.is_visible = []() { return current_settings_mode >= 2.f && shader_injection.processing_path == 1.f; },
@@ -2406,12 +2406,12 @@ void AddAdvancedSettings() {
         .binding = &g_proxy_revert_state,
         .value_type = renodx::utils::settings::SettingValueType::INTEGER,
         .default_value = 0.f,
-        .label = "Proxy Revert State",
-        .section = "Resource Upgrades",
-        .tooltip = "If the game's UI has blocky artifacts, turn this on and restart the game.",
+        .label = "代理还原状态",
+        .section = "资源升级",
+        .tooltip = "如果游戏界面出现块状伪影，请开启此项并重启游戏。",
         .labels = {
-            "Off",
-            "On",
+            "关",
+            "开",
         },
         .is_global = true,
         //.is_visible = []() { return current_settings_mode >= 2.f && shader_injection.processing_path == 1.f; },
@@ -2432,12 +2432,12 @@ void AddAdvancedSettings() {
         .value_type = renodx::utils::settings::SettingValueType::INTEGER,
         .default_value = 0.f,
         .label = key,
-        .section = "Resource Upgrades",
+        .section = "资源升级",
         .labels = {
-            "Off",
-            "Output size",
-            "Output ratio",
-            "Any size",
+            "关",
+            "输出尺寸",
+            "输出比例",
+            "任意尺寸",
         },
         .is_global = true,
         //.is_visible = []() { return current_settings_mode >= 2.f && shader_injection.processing_path == 1.f; },
@@ -2472,12 +2472,12 @@ void AddAdvancedSettings() {
         .key = "Upgrade_SwapChainCompatibility",
         .value_type = renodx::utils::settings::SettingValueType::INTEGER,
         .default_value = 0.f,
-        .label = "Swap Chain Compatibility Mode",
-        .section = "Resource Upgrades",
-        .tooltip = "Enhances support for third-party addons to read the swap chain.",
+        .label = "交换链兼容模式",
+        .section = "资源升级",
+        .tooltip = "增强第三方插件读取交换链的兼容性。",
         .labels = {
-            "Off",
-            "On",
+            "关",
+            "开",
         },
         .is_global = true,
         //.is_visible = []() { return current_settings_mode >= 2.f && shader_injection.processing_path == 1.f; },
@@ -2493,9 +2493,9 @@ void AddAdvancedSettings() {
         .binding = &shader_injection.processing_use_scrgb,
         .value_type = renodx::utils::settings::SettingValueType::INTEGER,
         .default_value = 0.f,
-        .label = "Swap Chain Format",
-        .section = "Resource Upgrades",
-        .tooltip = "Selects use of HDR10 or scRGB swapchain.",
+        .label = "交换链格式",
+        .section = "资源升级",
+        .tooltip = "选择使用 HDR10 或 scRGB 交换链。",
         .labels = {
             "HDR10",
             "scRGB",
@@ -2515,12 +2515,12 @@ void AddAdvancedSettings() {
         .key = "ForceBorderless",
         .value_type = renodx::utils::settings::SettingValueType::INTEGER,
         .default_value = 1.f,
-        .label = "Force Borderless",
-        .section = "Resource Upgrades",
-        .tooltip = "Forces fullscreen to be borderless for proper HDR",
+        .label = "强制无边框",
+        .section = "资源升级",
+        .tooltip = "强制全屏使用无边框模式，以正确显示 HDR",
         .labels = {
-            "Disabled",
-            "Enabled",
+            "禁用",
+            "启用",
         },
         .is_global = true,
         .is_visible = []() { return current_settings_mode >= 2.f; },
@@ -2537,12 +2537,12 @@ void AddAdvancedSettings() {
         .key = "PreventFullscreen",
         .value_type = renodx::utils::settings::SettingValueType::INTEGER,
         .default_value = 1.f,
-        .label = "Prevent Fullscreen",
-        .section = "Resource Upgrades",
-        .tooltip = "Prevent exclusive fullscreen for proper HDR",
+        .label = "阻止全屏",
+        .section = "资源升级",
+        .tooltip = "阻止独占全屏，以正确显示 HDR",
         .labels = {
-            "Disabled",
-            "Enabled",
+            "禁用",
+            "启用",
         },
         .on_change_value = [](float previous, float current) { renodx::mods::swapchain::prevent_full_screen = (current == 1.f); },
         .is_global = true,
@@ -2559,12 +2559,12 @@ void AddAdvancedSettings() {
         .binding = &g_dump_shaders,
         .value_type = renodx::utils::settings::SettingValueType::INTEGER,
         .default_value = 0.f,
-        .label = "Dump LUT Shaders",
-        .section = "Resource Upgrades",
-        .tooltip = "Traces and dumps LUT shaders.",
+        .label = "导出 LUT 着色器",
+        .section = "资源升级",
+        .tooltip = "追踪并导出 LUT 着色器。",
         .labels = {
-            "Off",
-            "On",
+            "关",
+            "开",
         },
         .is_global = true,
         //.is_visible = []() { return current_settings_mode >= 2.f && shader_injection.processing_path == 1.f; },
@@ -2578,8 +2578,8 @@ void AddAdvancedSettings() {
 
   settings.push_back({new renodx::utils::settings::Setting{
       .value_type = renodx::utils::settings::SettingValueType::TEXT,
-      .label = "The application must be restarted for upgrades to take effect.",
-      .section = "Resource Upgrades",
+      .label = "升级后需要重启应用程序才能生效。",
+      .section = "资源升级",
       .is_visible = []() { return current_settings_mode >= 2.f; },
   }});
 }
@@ -2589,7 +2589,7 @@ bool initialized = false;
 }  // namespace
 
 extern "C" __declspec(dllexport) constexpr const char* NAME = "RenoDX";
-extern "C" __declspec(dllexport) constexpr const char* DESCRIPTION = "RenoDX for Unreal Engine";
+extern "C" __declspec(dllexport) constexpr const char* DESCRIPTION = "适用于虚幻引擎的 RenoDX";
 
 BOOL APIENTRY DllMain(HMODULE h_module, DWORD fdw_reason, LPVOID lpv_reserved) {
   switch (fdw_reason) {
@@ -2696,10 +2696,10 @@ BOOL APIENTRY DllMain(HMODULE h_module, DWORD fdw_reason, LPVOID lpv_reserved) {
               || setting->key == "SafeLimitWhiteClip"
               || setting->key == "ToneMapGameNits"
               || setting->key == "ToneMapUINits"
-              || setting->section == "Advanced Tone Map Settings"
-              || setting->section == "Custom Color Grading"
-              || setting->section == "Color Grading LUTs"
-              || setting->section == "Effects")) {
+              || setting->section == "高级色调映射设置"
+              || setting->section == "自定义调色"
+              || setting->section == "调色 LUT"
+              || setting->section == "效果")) {
         auto is_enabled = setting->is_enabled;
         setting->is_enabled = [is_enabled]() {
           return !(shader_injection.processing_path == 0.f
